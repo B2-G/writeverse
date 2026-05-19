@@ -1,0 +1,346 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal Publishing - WriteVerse</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#C9A84C">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+    <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+    <style>
+        body.admin-page {
+            min-height: 100vh;
+            padding: 32px;
+            background: #0B0701;
+            color: var(--cream);
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: flex-end;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-family: 'Rosarivo', serif;
+            font-size: 2.6rem;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+        }
+
+        .page-header p {
+            margin: 0;
+            max-width: 680px;
+            color: rgba(245, 233, 210, 0.85);
+            line-height: 1.6;
+            font-size: 0.98rem;
+        }
+
+        .journal-grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 24px;
+        }
+
+        .journal-panel {
+            padding: 24px;
+        }
+
+        .journal-panel h2 {
+            margin-top: 0;
+            margin-bottom: 18px;
+            color: var(--gold-light);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-size: 1rem;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .toolbar .form-input,
+        .toolbar .select-input {
+            border-radius: 0;
+        }
+
+        .table-scroll {
+            overflow: auto;
+            max-height: 520px;
+            border: 1px solid rgba(201, 168, 76, 0.15);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.12);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.95rem;
+            color: var(--cream);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .admin-table th {
+            color: var(--gold);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+        }
+
+        .admin-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border: 1px solid rgba(201, 168, 76, 0.35);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .checkbox-label input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .selected-posts {
+            display: grid;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            max-height: 420px;
+            overflow: auto;
+        }
+
+        .selected-post {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(201, 168, 76, 0.16);
+        }
+
+        .selected-post strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--cream);
+            font-size: 0.95rem;
+        }
+
+        .selected-post small {
+            color: rgba(245, 233, 210, 0.75);
+            font-size: 0.85rem;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--gold);
+            font-size: 1.05rem;
+            padding: 6px 8px;
+        }
+
+        .selected-post.drag-over {
+            background: rgba(232, 201, 122, 0.14);
+        }
+
+        .field-group {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .field-group label {
+            display: grid;
+            gap: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--cream);
+        }
+
+        .field-group .form-input,
+        .field-group .select-input {
+            background: #0D0800;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+        }
+
+        .journal-builder-footer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        .journal-builder-footer strong {
+            color: var(--cream);
+        }
+
+        .publish-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 168, 76, 0.12);
+            padding: 20px;
+        }
+
+        .message-box {
+            display: none;
+            padding: 14px 16px;
+            border-radius: 2px;
+            font-size: 0.95rem;
+        }
+
+        .message-box.success {
+            display: block;
+            background: rgba(69, 132, 67, 0.18);
+            border: 1px solid rgba(69, 132, 67, 0.2);
+            color: #D8F3C3;
+        }
+
+        .message-box.error {
+            display: block;
+            background: rgba(192, 58, 58, 0.18);
+            border: 1px solid rgba(224, 61, 61, 0.2);
+            color: #F8D7D7;
+        }
+
+        .empty-state {
+            color: rgba(245, 233, 210, 0.7);
+            padding: 16px;
+        }
+
+        @media (max-width: 1180px) {
+            .journal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="admin-page">
+    <main>
+        <div class="page-header">
+            <div>
+                <h1>Journal Publishing</h1>
+                <p>Assemble an edition from selected posts, reorder the flow, and publish the WriteVerse Journal in one admin release.</p>
+            </div>
+        </div>
+
+        <div class="journal-grid">
+            <section class="card journal-panel">
+                <h2>All Posts</h2>
+                <div class="toolbar">
+                    <input id="journalSearchInput" class="form-input" type="search" placeholder="Search by title, author, or category">
+                    <select id="journalCategoryFilter" class="form-input select-input">
+                        <option value="all">All categories</option>
+                    </select>
+                </div>
+                <div class="table-scroll">
+                    <table class="admin-table" id="journalPostsTable">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Likes</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <button id="journalPrevPage" class="btn-secondary" type="button">Previous</button>
+                    <span id="journalPageLabel">Page 1 of 1</span>
+                    <button id="journalNextPage" class="btn-secondary" type="button">Next</button>
+                </div>
+            </section>
+
+            <section class="card journal-panel">
+                <div class="publish-panel">
+                    <div class="page-header" style="align-items:flex-start; margin-bottom: 18px;">
+                        <div>
+                            <h2>Journal Builder</h2>
+                            <p>Drag selected posts to reorder the edition sequence before publishing.</p>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label>
+                            Edition Title
+                            <input id="journalTitleInput" class="form-input" type="text" placeholder="WriteVerse Journal: Vol. 04">
+                        </label>
+                        <label>
+                            Edition Number
+                            <input id="journalEditionInput" class="form-input" type="text" placeholder="Edition 04">
+                        </label>
+                        <label>
+                            Publication Type
+                            <select id="journalTypeSelect" class="form-input select-input">
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="field-group">
+                        <strong>Selected posts <span id="selectedCount">0</span></strong>
+                        <ul id="selectedPostsList" class="selected-posts">
+                            <li class="empty-state">Select posts from the left to build the journal.</li>
+                        </ul>
+                    </div>
+
+                    <div class="journal-builder-footer">
+                        <button id="publishJournalButton" class="btn-primary" type="button">Publish Journal</button>
+                        <div id="journalMessage" class="message-box"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+        <script type="module" src="../js/admin.js"></script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+            }
+        </script>
+</body>
+</html>

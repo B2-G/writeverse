@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&family=Rosarivo:ital@0;1&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  /* Premium Gold Palette */
+  --gold: #D4AF37;
+  --gold-light: #F3E5AB;
+  --gold-dark: #B5952F;
+  --gold-glow: rgba(212, 175, 55, 0.4);
+
+  /* Deep Luxury Brown/Black Palette */
+  --brown-deep: #0A0603;
+  --brown-dark: #1A0E08;
+  --brown-mid: #2C1A0F;
+  --brown-light: #4A2E1B;
+
+  /* Neutrals */
+  --cream: #FDFBF7;
+  --cream-soft: #F0EAD6;
+  --white: #FFFFFF;
+  --gray-dark: rgba(255, 255, 255, 0.1);
+  --gray-light: rgba(255, 255, 255, 0.6);
+
+  /* System */
+  --red-alert: #E03D3D;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+  
+  --font-serif: 'Cormorant Garamond', serif;
+  --font-sans: 'Outfit', sans-serif;
+  --font-display: 'Rosarivo', serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--brown-deep);
+  color: var(--cream);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+p, span, div, a {
+  font-family: var(--font-sans);
+}
+
+.serif-text {
+  font-family: var(--font-serif);
+}

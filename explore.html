@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WriteVerse | Explore</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#C9A84C">
+        <link rel="apple-touch-icon" href="/images/icon-192.png">
+        <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+        <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="explore-page">
+    <header class="nav-bar">
+        <div class="logo logo-shimmer">WriteVerse</div>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="write.html">Write</a>
+            <a class="active" href="explore.html">Explore</a>
+            <a href="profile.html">Profile</a>
+        </nav>
+    </header>
+
+    <main class="explore-main">
+        <section class="explore-header">
+            <div>
+                <h1>Explore the Archive</h1>
+                <p>Browse published write-ups from the luminous WriteVerse community.</p>
+            </div>
+            <div class="search-bar">
+                <input id="searchInput" type="search" placeholder="Search by title or author" aria-label="Search posts">
+            </div>
+        </section>
+
+        <section class="filter-row">
+            <div class="filter-group" id="categoryFilters">
+                <button class="filter-pill active" data-filter="All">All</button>
+                <button class="filter-pill" data-filter="Poem">Poems</button>
+                <button class="filter-pill" data-filter="Spoken Word">Spoken Word</button>
+                <button class="filter-pill" data-filter="Motivational">Motivational</button>
+            </div>
+            <div class="filter-group" id="emotionFilters">
+                <button class="filter-pill active" data-filter="All Emotions">All Emotions</button>
+                <button class="filter-pill" data-filter="Love">Love</button>
+                <button class="filter-pill" data-filter="Pain">Pain</button>
+                <button class="filter-pill" data-filter="Hope">Hope</button>
+                <button class="filter-pill" data-filter="Courage">Courage</button>
+                <button class="filter-pill" data-filter="Joy">Joy</button>
+                <button class="filter-pill" data-filter="Loss">Loss</button>
+            </div>
+            <div class="sort-row">
+                <span>Sort by</span>
+                <select id="sortSelect">
+                    <option value="newest">Newest</option>
+                    <option value="trending">Trending</option>
+                    <option value="most-liked">Most Liked</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="featured-section">
+            <div class="section-heading">
+                <h2>Featured</h2>
+                <p>Highlighted write-ups with golden presence.</p>
+            </div>
+            <div id="featuredRow" class="featured-row"></div>
+        </section>
+
+        <section class="trend-section">
+            <div class="section-heading">
+                <h2>Trending</h2>
+                <p>Most liked stories of the last 7 days.</p>
+            </div>
+            <div id="trendingRow" class="masonry-grid"></div>
+        </section>
+
+        <section class="posts-section">
+            <div class="section-heading">
+                <h2>All Posts</h2>
+                <p>Discover every published write-up in the feed.</p>
+            </div>
+            <div id="postsGrid" class="masonry-grid"></div>
+            <button id="loadMoreButton" class="btn-secondary load-more hidden">Load More</button>
+        </section>
+    </main>
+
+    <script type="module">
+        import { getAllPosts, searchPosts, subscribeToPosts } from './js/posts.js';
+        import { formatRelativeTime } from './js/utils.js';
+
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilters = document.getElementById('categoryFilters');
+        const emotionFilters = document.getElementById('emotionFilters');
+        const sortSelect = document.getElementById('sortSelect');
+        const featuredRow = document.getElementById('featuredRow');
+        const trendingRow = document.getElementById('trendingRow');
+        const postsGrid = document.getElementById('postsGrid');
+        const loadMoreButton = document.getElementById('loadMoreButton');
+
+        let loadedPosts = [];
+        let lastVisible = null;
+        let filters = { category: 'All', emotion: 'All Emotions' };
+        let sortMode = 'newest';
+        let feedUnsubscribe = null;
+
+        function renderPostCard(post, index = 0) {
+            const excerpt = post.content ? post.content.substring(0, 120) + (post.content.length > 120 ? '…' : '') : '';
+            const emotions = (post.emotions || []).map((emotion) => `<span class="tag-emotion ${emotion.toLowerCase()}">${emotion}</span>`).join('');
+            
+            // Generate a deterministic placeholder image based on post ID or index to make the gallery look rich
+            const imageSeed = post.id ? post.id.charCodeAt(0) : index;
+            const imageUrl = post.imageUrl || `https://picsum.photos/seed/${imageSeed}/400/300`;
+
+            return `
+                <article class="explore-card card has-image" data-id="${post.id}">
+                    <div class="card-image-wrapper">
+                        <img src="${imageUrl}" alt="${post.title || 'Post cover'}" class="card-cover-image" loading="lazy">
+                        <div class="card-top-overlay">
+                            <span class="category-badge ${post.category?.toLowerCase().replace(/\s+/g, '-') || 'other'}">${post.category || 'Other'}</span>
+                        </div>
+                    </div>
+                    <div class="card-content-body">
+                        <span class="post-time">${formatRelativeTime(post.createdAt?.toDate ? post.createdAt.toDate() : post.createdAt)}</span>
+                        <h3>${post.title || 'Untitled Piece'}</h3>
+                        <p>${excerpt}</p>
+                        <div class="emotion-list">${emotions}</div>
+                        <div class="card-bottom">
+                            <div class="author-info">
+                                <div class="author-avatar avatar" style="background-image: url('https://api.dicebear.com/7.x/avataaars/svg?seed=${post.authorName || 'Anonymous'}')"></div>
+                                <div>
+                                    <span class="author-name">${post.authorName || 'Anonymous'}</span>
+                                    <span class="author-badge badge ${getBadgeClass(post.badges?.[0])}">${post.badges?.[0] || 'Beginner Writer'}</span>
+                                </div>
+                            </div>
+                            <div class="post-stats">
+                                <span>❤️ ${post.likes || 0}</span>
+                                <span>💬 ${post.comments || 0}</span>
+                                ${post.audioURL ? '<span>🔊</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderPosts(posts) {
+            postsGrid.innerHTML = posts.map((post, index) => renderPostCard(post, index)).join('');
+            attachPostLinks();
+        }
+
+        function renderFeatured(posts) {
+            featuredRow.innerHTML = posts.map((post) => `
+                <article class="featured-card card" data-id="${post.id}">
+                    <div class="featured-meta">
+                        <span class="category-badge ${post.category?.toLowerCase().replace(/\s+/g, '-') || 'other'}">${post.category || 'Other'}</span>
+                        ${post.audioURL ? '<span class="audio-indicator">🔊</span>' : ''}
+                    </div>
+                    <h3>${post.title || 'Untitled'}</h3>
+                    <p>${(post.content || '').substring(0, 160)}${(post.content || '').length > 160 ? '…' : ''}</p>
+                    <div class="featured-footer">
+                        <span>by ${post.authorName || 'Anonymous'}</span>
+                        <span>❤️ ${post.likes || 0}</span>
+                    </div>
+                </article>
+            `).join('');
+            attachPostLinks();
+        }
+
+        function renderTrending(posts) {
+            trendingRow.innerHTML = posts.map((post, index) => renderPostCard(post, index + 100)).join('');
+            attachPostLinks();
+        }
+
+        function getBadgeClass(badge) {
+            if (!badge) return 'beginner';
+            return badge.toLowerCase().includes('featured') ? 'featured' : badge.toLowerCase().includes('certified') ? 'certified' : badge.toLowerCase().includes('rising') ? 'rising-voice' : 'beginner';
+        }
+
+        function attachPostLinks() {
+            document.querySelectorAll('.explore-card, .featured-card').forEach((card) => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    window.location.href = `post.html?id=${id}`;
+                });
+            });
+        }
+
+        function applySearchAndRender() {
+            const query = searchInput.value.trim();
+            const filtered = searchPosts(loadedPosts, query);
+            renderPosts(filtered);
+        }
+
+        async function loadPosts(reset = false) {
+            if (reset) {
+                postsGrid.innerHTML = '';
+                loadedPosts = [];
+                lastVisible = null;
+            }
+            const result = await getAllPosts({
+                category: filters.category,
+                emotion: filters.emotion,
+                sortMode,
+                limitSize: 20,
+                startAfter: lastVisible
+            });
+            if (reset) {
+                loadedPosts = result.posts;
+            } else {
+                loadedPosts = [...loadedPosts, ...result.posts];
+            }
+            lastVisible = result.lastVisible;
+            renderPosts(loadedPosts);
+            loadMoreButton.classList.toggle('hidden', !lastVisible);
+            if (feedUnsubscribe) {
+                feedUnsubscribe();
+            }
+            feedUnsubscribe = subscribeToPosts({ category: filters.category, emotion: filters.emotion, sortMode }, (updatedPosts) => {
+                const updatedMap = new Map(updatedPosts.map(post => [post.id, post]));
+                loadedPosts = loadedPosts.map((post) => updatedMap.get(post.id) || post);
+                renderPosts(loadedPosts);
+            });
+        }
+
+        async function loadFeaturedAndTrending() {
+            const featuredResult = await getAllPosts({ category: 'All', emotion: 'All Emotions', sortMode: 'most-liked', limitSize: 6 });
+            renderFeatured(featuredResult.posts.slice(0, 4));
+
+            const trendingResult = await getAllPosts({ category: 'All', emotion: 'All Emotions', sortMode: 'trending', limitSize: 6 });
+            renderTrending(trendingResult.posts);
+        }
+
+        categoryFilters.addEventListener('click', async (event) => {
+            const button = event.target.closest('.filter-pill');
+            if (!button) return;
+            categoryFilters.querySelectorAll('.filter-pill').forEach((pill) => pill.classList.remove('active'));
+            button.classList.add('active');
+            filters.category = button.dataset.filter;
+            await loadPosts(true);
+        });
+
+        emotionFilters.addEventListener('click', async (event) => {
+            const button = event.target.closest('.filter-pill');
+            if (!button) return;
+            emotionFilters.querySelectorAll('.filter-pill').forEach((pill) => pill.classList.remove('active'));
+            button.classList.add('active');
+            filters.emotion = button.dataset.filter;
+            await loadPosts(true);
+        });
+
+        sortSelect.addEventListener('change', async () => {
+            sortMode = sortSelect.value;
+            await loadPosts(true);
+        });
+
+        searchInput.addEventListener('input', applySearchAndRender);
+        loadMoreButton.addEventListener('click', () => loadPosts(false));
+
+        loadFeaturedAndTrending();
+        loadPosts(true);
+    </script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+            }
+        </script>
+</body>
+</html>

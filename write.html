@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WriteVerse | Create Post</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#C9A84C">
+        <link rel="apple-touch-icon" href="/images/icon-192.png">
+        <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+        <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="write-page">
+    <header class="nav-bar">
+        <div class="logo logo-shimmer">WriteVerse</div>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="explore.html">Explore</a>
+            <a href="journal.html">Journal</a>
+            <a href="profile.html">Profile</a>
+            <a href="login.html">Logout</a>
+        </nav>
+    </header>
+
+    <main class="write-main">
+        <section class="write-card card">
+            <div class="write-header">
+                <div>
+                    <h1>Create a new write-up</h1>
+                    <p>A calm, centered space to shape your next luminous piece.</p>
+                </div>
+            </div>
+
+            <form id="postForm">
+                <label class="field-label">
+                    Post Title
+                    <input id="titleInput" class="form-input title-input" type="text" name="title" placeholder="A title worthy of a throne" required>
+                </label>
+                <input type="hidden" id="challengeIdInput" name="challengeId" value="">
+                <div id="challengeContext" class="challenge-context hidden"></div>
+
+                <div class="field-group">
+                    <span class="field-heading">Category</span>
+                    <div class="pill-group" id="categoryGroup">
+                        <button type="button" class="pill active" data-value="Poem">Poem</button>
+                        <button type="button" class="pill" data-value="Spoken Word">Spoken Word</button>
+                        <button type="button" class="pill" data-value="Motivational">Motivational</button>
+                        <button type="button" class="pill" data-value="Other">Other</button>
+                    </div>
+                    <input type="hidden" id="categoryInput" name="category" value="Poem">
+                </div>
+
+                <div class="field-group">
+                    <span class="field-heading">Emotion Tags</span>
+                    <div class="pill-group multi" id="emotionGroup">
+                        <button type="button" class="pill" data-value="Love">Love</button>
+                        <button type="button" class="pill" data-value="Pain">Pain</button>
+                        <button type="button" class="pill" data-value="Hope">Hope</button>
+                        <button type="button" class="pill" data-value="Courage">Courage</button>
+                        <button type="button" class="pill" data-value="Joy">Joy</button>
+                        <button type="button" class="pill" data-value="Loss">Loss</button>
+                        <button type="button" class="pill" data-value="Pride">Pride</button>
+                        <button type="button" class="pill" data-value="Peace">Peace</button>
+                    </div>
+                </div>
+
+                <label class="field-label content-label">
+                    Content
+                    <textarea id="contentInput" class="form-input content-input" name="content" rows="12" placeholder="Let your words flow..." required></textarea>
+                </label>
+
+                <div class="meta-row">
+                    <span id="wordCount">0 words</span>
+                    <span id="charCount">0 characters</span>
+                </div>
+
+                <div class="audio-panel">
+                    <div id="audioDropZone" class="audio-dropzone">
+                        <span>Drag & drop MP3/WAV file here or click to upload</span>
+                        <input id="audioInput" type="file" accept="audio/mp3,audio/wav" hidden>
+                    </div>
+                    <div id="audioPreview" class="audio-preview hidden"></div>
+                </div>
+
+                <div class="toggle-row">
+                    <span class="field-heading">Publish status</span>
+                    <div class="toggle-pill-group" id="publishToggle">
+                        <button type="button" class="toggle-pill active" data-value="true">Publish</button>
+                        <button type="button" class="toggle-pill" data-value="false">Draft</button>
+                    </div>
+                    <input type="hidden" id="publishedInput" name="published" value="true">
+                </div>
+
+                <div id="postMessage" class="error-box hidden"></div>
+
+                <button id="publishButton" class="btn-primary full-width" type="submit">
+                    <span class="button-text">Publish Write-up</span>
+                    <span class="button-spinner hidden"></span>
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/posts.js"></script>
+    <script type="module">
+        import { createPost } from './js/posts.js';
+        import { getAuth } from 'firebase/auth';
+        import { getFirestore, doc, getDoc } from 'firebase/firestore';
+        import { app } from './js/firebase-config.js';
+
+        const auth = getAuth(app);
+        const firestore = getFirestore(app);
+        const postForm = document.getElementById('postForm');
+        const categoryGroup = document.getElementById('categoryGroup');
+        const emotionGroup = document.getElementById('emotionGroup');
+        const categoryInput = document.getElementById('categoryInput');
+        const publishedInput = document.getElementById('publishedInput');
+        const publishButton = document.getElementById('publishButton');
+        const buttonSpinner = publishButton.querySelector('.button-spinner');
+        const postMessage = document.getElementById('postMessage');
+        const contentInput = document.getElementById('contentInput');
+        const wordCount = document.getElementById('wordCount');
+        const charCount = document.getElementById('charCount');
+        const audioInput = document.getElementById('audioInput');
+        const audioDropZone = document.getElementById('audioDropZone');
+        const audioPreview = document.getElementById('audioPreview');
+        const challengeIdInput = document.getElementById('challengeIdInput');
+        const challengeContext = document.getElementById('challengeContext');
+        let selectedEmotions = [];
+        let selectedAudio = null;
+
+        async function loadChallengePrefill() {
+            const params = new URLSearchParams(window.location.search);
+            const challengeId = params.get('challengeId');
+            if (!challengeId) return;
+            challengeIdInput.value = challengeId;
+
+            try {
+                const challengeRef = doc(firestore, 'challenges', challengeId);
+                const challengeSnap = await getDoc(challengeRef);
+                if (!challengeSnap.exists()) return;
+                const challengeData = challengeSnap.data();
+                challengeContext.innerHTML = `
+                    <div class="challenge-context-card">
+                        <span class="section-label">Challenge prompt</span>
+                        <p>${challengeData.description || challengeData.prompt || ''}</p>
+                    </div>
+                `;
+                challengeContext.classList.remove('hidden');
+            } catch (error) {
+                console.warn('Unable to load challenge context', error);
+            }
+        }
+
+        function updateMessage(message, type = 'error') {
+            postMessage.textContent = message;
+            postMessage.className = type === 'success' ? 'success-box' : 'error-box';
+            postMessage.classList.remove('hidden');
+        }
+
+        function clearMessage() {
+            postMessage.textContent = '';
+            postMessage.classList.add('hidden');
+        }
+
+        function updateCounts() {
+            const text = contentInput.value.trim();
+            const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+            wordCount.textContent = `${words} words`;
+            charCount.textContent = `${text.length} characters`;
+        }
+
+        function resizeTextarea() {
+            contentInput.style.height = 'auto';
+            contentInput.style.height = `${contentInput.scrollHeight}px`;
+        }
+
+        function handleCategorySelection(event) {
+            const button = event.target.closest('.pill');
+            if (!button) return;
+            categoryGroup.querySelectorAll('.pill').forEach((pill) => pill.classList.remove('active'));
+            button.classList.add('active');
+            categoryInput.value = button.dataset.value;
+        }
+
+        function handleEmotionSelection(event) {
+            const button = event.target.closest('.pill');
+            if (!button) return;
+            button.classList.toggle('active');
+            const value = button.dataset.value;
+            if (button.classList.contains('active')) {
+                selectedEmotions.push(value);
+            } else {
+                selectedEmotions = selectedEmotions.filter((item) => item !== value);
+            }
+        }
+
+        function showAudioPreview(file) {
+            selectedAudio = file;
+            const url = URL.createObjectURL(file);
+            audioPreview.innerHTML = `
+                <div class="audio-preview-card">
+                    <strong>${file.name}</strong>
+                    <audio controls src="${url}"></audio>
+                </div>
+            `;
+            audioPreview.classList.remove('hidden');
+        }
+
+        audioDropZone.addEventListener('click', () => audioInput.click());
+
+        audioInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            showAudioPreview(file);
+        });
+
+        audioDropZone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            audioDropZone.classList.add('dragover');
+        });
+
+        audioDropZone.addEventListener('dragleave', () => {
+            audioDropZone.classList.remove('dragover');
+        });
+
+        audioDropZone.addEventListener('drop', (event) => {
+            event.preventDefault();
+            audioDropZone.classList.remove('dragover');
+            const file = event.dataTransfer.files[0];
+            if (!file) return;
+            showAudioPreview(file);
+        });
+
+        categoryGroup.addEventListener('click', handleCategorySelection);
+        emotionGroup.addEventListener('click', handleEmotionSelection);
+
+        contentInput.addEventListener('input', () => {
+            updateCounts();
+            resizeTextarea();
+        });
+
+        const publishToggle = document.getElementById('publishToggle');
+        publishToggle.addEventListener('click', (event) => {
+            const button = event.target.closest('.toggle-pill');
+            if (!button) return;
+            publishToggle.querySelectorAll('.toggle-pill').forEach((pill) => pill.classList.remove('active'));
+            button.classList.add('active');
+            publishedInput.value = button.dataset.value;
+        });
+
+        postForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            clearMessage();
+
+            const authUser = auth.currentUser;
+            if (!authUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const title = document.getElementById('titleInput').value.trim();
+            const content = contentInput.value.trim();
+            const category = categoryInput.value;
+            const published = publishedInput.value === 'true';
+            const authorName = authUser.displayName || 'WriteVerse Writer';
+            const authorAvatar = authUser.photoURL || '';
+            const challengeId = challengeIdInput.value || null;
+
+            if (!title || !content) {
+                updateMessage('Please provide both a title and content.');
+                return;
+            }
+
+            publishButton.disabled = true;
+            buttonSpinner.classList.remove('hidden');
+
+            try {
+                await createPost({
+                    title,
+                    content,
+                    category,
+                    emotions: selectedEmotions,
+                    authorId: authUser.uid,
+                    authorName,
+                    authorAvatar,
+                    audioFile: selectedAudio,
+                    published,
+                    challengeId
+                });
+                updateMessage('Post created successfully. Redirecting…', 'success');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1200);
+            } catch (error) {
+                console.error(error);
+                updateMessage(error.message || 'Unable to publish your post.');
+            } finally {
+                publishButton.disabled = false;
+                buttonSpinner.classList.add('hidden');
+            }
+        });
+
+        loadChallengePrefill();
+        resizeTextarea();
+        updateCounts();
+    </script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+            }
+        </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WritersVerse | Certificate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Rosarivo:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#C9A84C">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+  <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="certificate-page">
+  <header class="app-bar">
+    <button class="icon-btn" aria-label="Menu">
+      <span class="menu-icon">☰</span>
+    </button>
+    <span class="app-brand">WritersVerse</span>
+    <button class="icon-btn profile-btn" aria-label="Profile">
+      <span class="profile-icon">👤</span>
+    </button>
+  </header>
+
+  <main class="certificate-shell">
+    <div id="loadingState" class="certificate-loading hidden" role="status" aria-live="polite">
+      <div class="shimmer-panel"></div>
+    </div>
+    <section class="certificate-frame">
+      <div class="certificate-inner">
+        <span class="certificate-wordmark">WRITERSVERSE</span>
+        <h1 class="certificate-title">Certificate of Creative Achievement</h1>
+        <p class="certificate-subtitle">This is to certify that</p>
+        <div id="recipientName" class="recipient-name">Recipient Name</div>
+        <p id="citationText" class="certificate-citation">has demonstrated consistent creativity and passion for the written word by publishing 0 original works on WritersVerse.</p>
+
+        <div class="verification-row">
+          <div class="signature-block">
+            <span class="signature-name">Bintu Tijjani Goni</span>
+            <span class="signature-title">FOUNDER</span>
+          </div>
+
+          <div class="seal-block" aria-hidden="true">
+            <div class="seal-ring"></div>
+            <span class="seal-text">AWARD</span>
+          </div>
+
+          <div class="issued-block">
+            <span class="issue-date" id="issueDate">Issued on May 13, 2026</span>
+            <span class="issue-note">IN COLLABORATION WITH WORDLINERS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="certificate-actions">
+      <button id="downloadCert" class="btn-primary">
+        <span>Download as PDF</span>
+      </button>
+      <button id="shareCert" class="btn-secondary">
+        <span>Share</span>
+      </button>
+      <span id="copyNotice" class="copy-notice hidden">Link Copied</span>
+    </div>
+  </main>
+
+  <footer class="bottom-nav">
+    <a href="library.html">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Library</span>
+    </a>
+    <a href="write.html">
+      <span class="nav-icon">✍️</span>
+      <span class="nav-label">Write</span>
+    </a>
+    <a href="certificate.html" class="active">
+      <span class="nav-icon">🏆</span>
+      <span class="nav-label">Awards</span>
+    </a>
+    <a href="profile.html">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </a>
+  </footer>
+
+  <script type="module" src="js/certificate.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+    }
+  </script>
+</body>
+</html>

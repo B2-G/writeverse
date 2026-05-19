@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WriteVerse | Weekly Challenge</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#C9A84C">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+  <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="challenge-page">
+  <header class="app-bar">
+    <button class="icon-btn" aria-label="Menu">
+      <span class="menu-icon">☰</span>
+    </button>
+    <span class="app-brand">WritersVerse</span>
+    <button class="icon-btn profile-btn" aria-label="Profile">
+      <span class="profile-icon">👤</span>
+    </button>
+  </header>
+
+  <main class="challenge-main">
+    <section id="currentChallengeShell" class="challenge-hero card">
+      <div class="challenge-top">
+        <div>
+          <span class="section-label">Current Challenge</span>
+          <h1 id="challengeTitle">Weekly Writing Prompt</h1>
+          <p id="challengeDescription" class="challenge-description">Loading the latest creative spark...</p>
+        </div>
+      </div>
+
+      <div class="challenge-stats">
+        <div>
+          <span class="stat-label">Deadline</span>
+          <p id="challengeDeadline">—</p>
+        </div>
+        <div>
+          <span class="stat-label">Countdown</span>
+          <p id="challengeCountdown">—</p>
+        </div>
+        <div>
+          <span class="stat-label">Participation</span>
+          <p id="challengeParticipants">—</p>
+        </div>
+      </div>
+
+      <button id="challengeAction" class="btn-primary full-width">Write for this Challenge</button>
+    </section>
+
+    <section id="winnerBanner" class="winner-banner hidden">
+      <div class="winner-badge">🏆</div>
+      <div>
+        <span class="section-label">Challenge Winner</span>
+        <h2 id="winnerName">Winner Name</h2>
+        <p id="winnerPost">Winning entry details.</p>
+      </div>
+    </section>
+
+    <section class="challenge-panel card">
+      <div class="panel-header">
+        <div>
+          <h2>Challenge Entries</h2>
+          <p>Top submissions for the current challenge, sorted by community likes.</p>
+        </div>
+      </div>
+      <div id="entriesGrid" class="entries-grid"></div>
+    </section>
+
+    <section class="challenge-panel card">
+      <div class="panel-header">
+        <div>
+          <h2>Past Challenges Archive</h2>
+          <p>Browse previous rounds and winner announcements.</p>
+        </div>
+      </div>
+      <div id="archiveContainer" class="archive-list"></div>
+    </section>
+
+    <div id="noActiveChallenge" class="panel-note hidden">
+      <p>No active challenge is available right now. Come back soon for the next prompt.</p>
+    </div>
+  </main>
+
+  <footer class="bottom-nav">
+    <a href="dashboard.html">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a href="write.html">
+      <span class="nav-icon">✍️</span>
+      <span class="nav-label">Write</span>
+    </a>
+    <a href="challenges.html" class="active">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Challenges</span>
+    </a>
+    <a href="profile.html">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </a>
+  </footer>
+
+  <script type="module" src="js/challenges.js"></script>
+</body>
+</html>

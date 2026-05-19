@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WriteVerse | Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#C9A84C">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+  <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="admin-page">
+  <header class="app-bar">
+    <button class="icon-btn" aria-label="Menu">
+      <span class="menu-icon">☰</span>
+    </button>
+    <span class="app-brand">WriteVerse Admin</span>
+    <button class="icon-btn profile-btn" aria-label="Profile">
+      <span class="profile-icon">👤</span>
+    </button>
+  </header>
+
+  <main class="admin-shell">
+    <aside class="admin-sidebar card">
+      <div class="admin-brandmark">
+        <span>WRITEVERSE</span>
+        <small>Control Panel</small>
+      </div>
+      <nav class="admin-nav">
+        <a class="active" href="index.html">Overview</a>
+        <a href="users.html">Users</a>
+        <a href="../write.html">Posts</a>
+        <a href="journal.html">Journal</a>
+        <a href="challenges.html">Challenges</a>
+        <a href="../certificate.html">Certificates</a>
+        <a href="../dashboard.html">Notifications</a>
+      </nav>
+    </aside>
+
+    <section class="admin-content">
+      <div class="admin-summary-grid">
+        <article class="stat-card card">
+          <span class="stat-label">Total Registered Users</span>
+          <strong id="totalUsers">0</strong>
+        </article>
+        <article class="stat-card card">
+          <span class="stat-label">Total Published Posts</span>
+          <strong id="totalPosts">0</strong>
+        </article>
+        <article class="stat-card card">
+          <span class="stat-label">Certificates Issued</span>
+          <strong id="totalCertificates">0</strong>
+        </article>
+        <article class="stat-card card">
+          <span class="stat-label">Active Challenges</span>
+          <strong id="activeChallenges">0</strong>
+        </article>
+      </div>
+
+      <section class="admin-panel card">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Activity Feed</h2>
+            <p>Live updates from the last 10 registrations and posts.</p>
+          </div>
+        </div>
+        <div id="activityFeed" class="activity-feed"></div>
+      </section>
+
+      <section class="admin-panel card">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Registrations</h2>
+            <p>Newest users joining WriteVerse.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="registrationsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Posts</th>
+                <th>Badge</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-panel card">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Posts</h2>
+            <p>Latest published work with admin actions.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="postsTable">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Likes</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="../js/admin.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+    }
+  </script>
+</body>
+</html>

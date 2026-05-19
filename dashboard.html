@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WriteVerse | Dashboard</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#C9A84C">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+    <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="dashboard-page">
+    <main class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-avatar avatar"></div>
+                <div class="sidebar-user">
+                    <span id="sidebarName">Writer</span>
+                    <span id="sidebarBadge" class="badge beginner">Beginner Writer</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="active">Dashboard</a>
+                <a href="write.html">Write</a>
+                <a href="dashboard.html#my-posts">My Posts</a>
+                <a href="explore.html">Explore</a>
+                <a href="journal.html">Journal</a>
+                <a href="challenges.html">Challenges</a>
+                <a href="profile.html">Profile</a>
+                <a href="#" id="logoutLink">Logout</a>
+            </nav>
+
+            <div class="sidebar-progress">
+                <div class="progress-summary">
+                    <span id="postsProgressSummary">0/5 posts</span>
+                    <span>Certificate</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="postsProgressFill" class="progress-bar__fill" style="width: 0%;"></div>
+                </div>
+                <p class="progress-note">Earn your Certificate</p>
+            </div>
+        </aside>
+
+        <section class="dashboard-main">
+            <section class="welcome-banner card">
+                <div>
+                    <p class="welcome-label">Welcome back,</p>
+                    <h1 id="dashboardName">Writer</h1>
+                    <p id="dashboardDate" class="welcome-date"></p>
+                </div>
+                <div class="quote-card">
+                    <p id="dashboardQuote"></p>
+                </div>
+            </section>
+
+            <section class="stats-row">
+                <article class="stat-card">
+                    <span>Total Posts</span>
+                    <strong id="statPosts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Total Likes</span>
+                    <strong id="statLikes">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Certificate Status</span>
+                    <strong id="statCertificate">Not yet</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Current Badge</span>
+                    <strong id="statBadge">Beginner Writer</strong>
+                </article>
+            </section>
+
+            <section id="my-posts" class="recent-posts-panel card">
+                <div class="panel-header">
+                    <div>
+                        <h2>My Recent Posts</h2>
+                        <p>Latest work from your archive.</p>
+                    </div>
+                    <a class="panel-link" href="explore.html">View all</a>
+                </div>
+                <div id="recentPosts" class="post-grid"></div>
+            </section>
+
+            <section id="certificatePanel" class="certificate-panel card">
+                <div class="panel-header">
+                    <div>
+                        <h2>Certificate Panel</h2>
+                        <p>Track your progress toward the next recognition.</p>
+                    </div>
+                </div>
+                <div id="certificateContent"></div>
+            </section>
+
+            <section class="notifications-panel card">
+                <div class="panel-header">
+                    <div>
+                        <h2>Notifications</h2>
+                        <p>Recent alerts for your writing journey.</p>
+                    </div>
+                </div>
+                <div id="notificationsList" class="notification-list"></div>
+            </section>
+
+            <section class="challenge-panel card">
+                <div class="panel-header">
+                    <div>
+                        <h2>Challenge of the Week</h2>
+                        <p>Current prompt to inspire your next post.</p>
+                    </div>
+                </div>
+                <div id="challengeContent"></div>
+            </section>
+        </section>
+    </main>
+
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/utils.js"></script>
+    <script type="module" src="js/posts.js"></script>
+    <script type="module" src="js/notifications.js"></script>
+    <script type="module">
+        import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
+        import { getFirestore, collection, query, orderBy, limit, getDocs, doc, getDoc } from "firebase/firestore";
+        import { app } from "./js/firebase-config.js";
+        import { getUserPosts } from "./js/posts.js";
+        import { getNotifications } from "./js/notifications.js";
+        import { getRandomQuote, formatDateString } from "./js/utils.js";
+
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const dashboardName = document.getElementById('dashboardName');
+        const sidebarName = document.getElementById('sidebarName');
+        const sidebarBadge = document.getElementById('sidebarBadge');
+        const statBadge = document.getElementById('statBadge');
+        const statPosts = document.getElementById('statPosts');
+        const statLikes = document.getElementById('statLikes');
+        const statCertificate = document.getElementById('statCertificate');
+        const dashboardDate = document.getElementById('dashboardDate');
+        const dashboardQuote = document.getElementById('dashboardQuote');
+        const recentPosts = document.getElementById('recentPosts');
+        const notificationsList = document.getElementById('notificationsList');
+        const certificateContent = document.getElementById('certificateContent');
+        const postsProgressSummary = document.getElementById('postsProgressSummary');
+        const postsProgressFill = document.getElementById('postsProgressFill');
+        const challengeContent = document.getElementById('challengeContent');
+        const logoutLink = document.getElementById('logoutLink');
+
+        async function loadChallenge() {
+            try {
+                const challengesRef = collection(db, 'challenges');
+                const q = query(challengesRef, orderBy('createdAt', 'desc'), limit(1));
+                const snapshot = await getDocs(q);
+                if (snapshot.empty) {
+                    challengeContent.innerHTML = '<p class="panel-note">No challenge available yet.</p>';
+                    return;
+                }
+                const challenge = snapshot.docs[0].data();
+                challengeContent.innerHTML = `
+                    <p class="challenge-prompt">${challenge.prompt || 'No prompt found.'}</p>
+                    <a class="btn-secondary" href="write.html">Participate</a>
+                `;
+            } catch (error) {
+                challengeContent.innerHTML = '<p class="panel-note">Unable to load the weekly challenge.</p>';
+            }
+        }
+
+        function renderRecentPosts(posts) {
+            if (!posts.length) {
+                recentPosts.innerHTML = '<p class="panel-note">No posts yet. Start your next story.</p>';
+                return;
+            }
+            recentPosts.innerHTML = posts.slice(0, 3).map(post => `
+                <article class="post-card card">
+                    <h3>${post.title || 'Untitled'}</h3>
+                    <p class="post-meta">${post.category || 'General'} • ${formatDateString(post.createdAt?.toDate ? post.createdAt.toDate() : post.createdAt)}</p>
+                    <p>${post.excerpt || (post.content ? post.content.substring(0, 100) + '...' : '')}</p>
+                    <div class="post-footer">
+                        <span>${post.likes || 0} likes</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderNotifications(items) {
+            if (!items.length) {
+                notificationsList.innerHTML = '<p class="panel-note">No notifications yet.</p>';
+                return;
+            }
+            notificationsList.innerHTML = items.map(item => `
+                <div class="notification-item">
+                    <p>${item.message || 'You have a new alert.'}</p>
+                    <span>${formatDateString(item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt)}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderCertificatePanel(postCount) {
+            const needed = Math.max(0, 5 - postCount);
+            if (postCount >= 5) {
+                certificateContent.innerHTML = `
+                    <div class="certificate-earned">
+                        <strong>Gold Certificate Earned</strong>
+                        <p>Your crafted posts have unlocked official certification.</p>
+                        <a class="btn-primary" href="certificate.html">View Certificate</a>
+                    </div>
+                `;
+            } else {
+                certificateContent.innerHTML = `
+                    <div class="certificate-progress">
+                        <p>${needed} more posts to earn your certificate.</p>
+                        <div class="progress-bar">
+                            <div class="progress-bar__fill" style="width: ${Math.min(100, (postCount / 5) * 100)}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                return;
+            }
+
+            const displayName = user.displayName || 'Writer';
+            dashboardName.textContent = displayName;
+            sidebarName.textContent = displayName;
+            dashboardDate.textContent = formatDateString(new Date());
+            dashboardQuote.textContent = getRandomQuote();
+
+            try {
+                const userRef = doc(db, 'users', user.uid);
+                const userDoc = await getDoc(userRef);
+                const userData = userDoc.exists() ? userDoc.data() : {};
+                const postCount = userData.postCount || 0;
+                const badgeText = userData.badges?.[0] || 'Beginner Writer';
+                const certificateStatus = postCount >= 5 ? 'Earned' : 'Not yet';
+
+                statPosts.textContent = postCount;
+                statBadge.textContent = badgeText;
+                sidebarBadge.textContent = badgeText;
+                statCertificate.textContent = certificateStatus;
+                postsProgressSummary.textContent = `${postCount}/5 posts`;
+                postsProgressFill.style.width = `${Math.min(100, (postCount / 5) * 100)}%`;
+
+                const posts = await getUserPosts(user.uid);
+                renderRecentPosts(posts);
+                statLikes.textContent = posts.reduce((total, post) => total + (post.likes || 0), 0);
+
+                renderCertificatePanel(postCount);
+                const notifications = await getNotifications(user.uid);
+                renderNotifications(notifications);
+                await loadChallenge();
+            } catch (error) {
+                console.error('Dashboard load error:', error);
+            }
+        });
+
+        if (logoutLink) {
+            logoutLink.addEventListener('click', async (event) => {
+                event.preventDefault();
+                await signOut(auth);
+                window.location.href = 'login.html';
+            });
+        }
+    </script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+            }
+        </script>
+</body>
+</html>

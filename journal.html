@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WriteVerse | Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Rosarivo:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#C9A84C">
+  <link rel="apple-touch-icon" href="/images/icon-192.png">
+  <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+  <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+</head>
+<body class="journal-page">
+  <header class="app-bar">
+    <button class="icon-btn" aria-label="Menu">
+      <span class="menu-icon">☰</span>
+    </button>
+    <span class="app-brand">WritersVerse</span>
+    <button class="icon-btn profile-btn" aria-label="Profile">
+      <span class="profile-icon">👤</span>
+    </button>
+  </header>
+
+  <main class="journal-main">
+    <section class="journal-hero">
+      <div class="journal-hero-inner">
+        <h1 class="journal-title">The WriteVerse Journal</h1>
+        <p class="journal-subtitle">Curated voices. Celebrated talent.</p>
+      </div>
+    </section>
+
+    <section class="journal-filters">
+      <div class="filter-tabs">
+        <button class="tab-pill active" data-filter="all">All Editions</button>
+        <button class="tab-pill" data-filter="monthly">Monthly</button>
+        <button class="tab-pill" data-filter="weekly">Weekly</button>
+      </div>
+    </section>
+
+    <section class="journal-editions" id="editionsContainer">
+      <!-- Editions will be loaded here -->
+    </section>
+
+    <div id="editionDetail" class="edition-detail hidden">
+      <button class="close-detail" id="closeDetail">×</button>
+      <div class="edition-header">
+        <h2 id="detailTitle">Edition Title</h2>
+        <p id="detailDate">Publication Date</p>
+      </div>
+      <div class="edition-posts" id="editionPosts">
+        <!-- Featured posts will be loaded here -->
+      </div>
+    </div>
+  </main>
+
+  <footer class="bottom-nav">
+    <a href="library.html">Library</a>
+    <a href="write.html">Write</a>
+    <a href="certificate.html">Awards</a>
+    <a href="profile.html">Profile</a>
+  </footer>
+
+  <script type="module" src="js/journal.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+      }
+    </script>
+</body>
+</html>

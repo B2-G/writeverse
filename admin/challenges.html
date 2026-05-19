@@ -1,0 +1,318 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Challenge Manager - WriteVerse</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#C9A84C">
+    <link rel="apple-touch-icon" href="/images/icon-192.png">
+    <link rel="icon" sizes="192x192" href="/images/icon-192.png">
+    <link rel="icon" sizes="512x512" href="/images/icon-512.png">
+    <style>
+        body.admin-page {
+            min-height: 100vh;
+            background: #090503;
+            color: var(--cream);
+            padding: 32px;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: flex-end;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-family: 'Rosarivo', serif;
+            font-size: 2.6rem;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+        }
+
+        .page-header p {
+            margin: 0;
+            max-width: 720px;
+            color: rgba(245, 233, 210, 0.9);
+            line-height: 1.6;
+            font-size: 0.98rem;
+        }
+
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+        }
+
+        .challenge-panel {
+            padding: 24px;
+        }
+
+        .challenge-panel h2 {
+            margin: 0 0 16px;
+            color: var(--gold-light);
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-size: 0.95rem;
+        }
+
+        .challenge-card {
+            display: grid;
+            gap: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(201, 168, 76, 0.14);
+            padding: 22px;
+        }
+
+        .challenge-summary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .challenge-summary div {
+            padding: 18px 16px;
+            border: 1px solid rgba(201, 168, 76, 0.16);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .challenge-summary strong {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--gold);
+            font-size: 0.85rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .challenge-summary span {
+            display: block;
+            font-size: 1.4rem;
+            color: var(--cream);
+        }
+
+        .field-group {
+            display: grid;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .field-group label {
+            display: grid;
+            gap: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--cream);
+        }
+
+        .form-input,
+        .form-textarea,
+        .select-input {
+            width: 100%;
+            padding: 16px 18px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            color: var(--cream);
+            background: #0D0800;
+            border: 1px solid rgba(201, 168, 76, 0.3);
+            outline: none;
+            resize: vertical;
+        }
+
+        .form-textarea {
+            min-height: 160px;
+        }
+
+        .table-scroll {
+            overflow: auto;
+            max-height: 400px;
+            border: 1px solid rgba(201, 168, 76, 0.15);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.12);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.95rem;
+            color: var(--cream);
+            text-align: left;
+        }
+
+        .admin-table th {
+            color: var(--gold);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.16em;
+        }
+
+        .select-winner {
+            white-space: nowrap;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-content {
+            width: min(980px, 100%);
+            max-height: 90vh;
+            overflow: auto;
+            background: #14100A;
+            border: 1px solid rgba(201, 168, 76, 0.22);
+            padding: 28px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: var(--gold);
+        }
+
+        .winner-entry-list {
+            display: grid;
+            gap: 14px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .winner-entry-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(201, 168, 76, 0.16);
+        }
+
+        .winner-entry-item strong {
+            display: block;
+            color: var(--cream);
+        }
+
+        .empty-state {
+            color: rgba(245, 233, 210, 0.75);
+            padding: 18px;
+        }
+
+        @media (max-width: 1180px) {
+            .challenge-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="admin-page">
+    <main>
+        <div class="page-header">
+            <div>
+                <h1>Weekly Challenge Manager</h1>
+                <p>Keep challenges live, review past rounds, and crown winners for contest-winning entries.</p>
+            </div>
+        </div>
+
+        <div class="challenge-grid">
+            <section class="card challenge-panel">
+                <h2>Current Active Challenge</h2>
+                <div id="activeChallengeCard" class="challenge-card">
+                    <p class="empty-state">Loading active challenge status…</p>
+                </div>
+
+                <div class="challenge-card">
+                    <h2>Create New Challenge</h2>
+                    <div class="field-group">
+                        <label>
+                            Topic title
+                            <input id="challengeTitle" class="form-input" type="text" placeholder="Prompt title" required>
+                        </label>
+                        <label>
+                            Description
+                            <textarea id="challengeDescription" class="form-textarea" placeholder="Describe the challenge prompt" required></textarea>
+                        </label>
+                        <label>
+                            Deadline
+                            <input id="challengeDeadline" class="form-input" type="datetime-local" required>
+                        </label>
+                    </div>
+                    <button id="activateChallengeButton" class="btn-primary" type="button">Activate Challenge</button>
+                </div>
+            </section>
+
+            <section class="card challenge-panel">
+                <h2>Past Challenges</h2>
+                <div class="table-scroll">
+                    <table class="admin-table" id="pastChallengesTable">
+                        <thead>
+                            <tr>
+                                <th>Topic</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Entries</th>
+                                <th>Winner</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="winnerModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="winnerModalTitle">Select winner</h3>
+                <button id="winnerCloseButton" class="btn-secondary" type="button">Close</button>
+            </div>
+            <ul id="winnerEntriesList" class="winner-entry-list"></ul>
+        </div>
+    </div>
+
+        <script type="module" src="../js/admin.js"></script>
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('SW register failed', e)));
+            }
+        </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Generate WriteVerse Icons</title>
+  <style>body{font-family:Arial,Helvetica,sans-serif;background:#0B0701;color:#F5E9D2;padding:24px}button{padding:12px 18px;background:#C9A84C;border:none;color:#1A0E00;cursor:pointer}</style>
+</head>
+<body>
+  <h1>Generate Placeholder Icons</h1>
+  <p>This page creates two placeholder PNG icons (192x192 and 512x512) with a gold "W" on dark brown background. Open this file in your browser and click the button to download icons, then place them into the <code>images/</code> folder.</p>
+  <button id="gen">Generate icons</button>
+
+  <script>
+    function makeIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      // background
+      ctx.fillStyle = '#1A0E00';
+      ctx.fillRect(0,0,size,size);
+      // W glyph
+      ctx.fillStyle = '#C9A84C';
+      ctx.font = Math.floor(size*0.6) + 'px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('W', size/2, size/2+size*0.03);
+      return canvas.toDataURL('image/png');
+    }
+
+    document.getElementById('gen').addEventListener('click', () => {
+      const a1 = document.createElement('a');
+      a1.href = makeIcon(192);
+      a1.download = 'icon-192.png';
+      document.body.appendChild(a1);
+      a1.click();
+      a1.remove();
+
+      const a2 = document.createElement('a');
+      a2.href = makeIcon(512);
+      a2.download = 'icon-512.png';
+      document.body.appendChild(a2);
+      a2.click();
+      a2.remove();
+
+      alert('Two icons generated and downloaded. Move them into the images/ folder in the project root.');
+    });
+  </script>
+</body>
+</html>
